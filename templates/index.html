@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RDA Quotation | Pest Shields</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header><img src="{{ url_for('static', filename='logo.png') }}" alt="Pest Shields logo"><div><h1>RDA Quotation</h1><p>Pest Shields</p></div></header>
+<main><form id="f">
+<section class="card"><h2><span>1</span>Photos upload karein</h2><div class="grid"><label class="drop"><b>ZIP files</b><input type="file" name="zip" accept=".zip" multiple></label><label class="drop"><b>Folder</b><input type="file" id="dir" webkitdirectory multiple></label><label class="drop"><b>Major images</b><input type="file" name="major" accept="image/*" multiple></label><label class="drop"><b>Minor images</b><input type="file" name="minor" accept="image/*" multiple></label></div></section>
+<section class="card"><h2><span>2</span>Report settings</h2><div class="grid"><label>Heading<input name="head" placeholder="ZIP / folder ka naam"></label><label>Images per page<select name="per"><option value="1">1</option><option value="2">2</option><option value="4" selected>4</option><option value="6">6</option><option value="9">9</option></select></label><label>Photo fit<select name="fit"><option value="s" selected>Stretch</option><option value="c">Original shape</option></select></label><label>Numbering<select name="num"><option value="1" selected>On</option><option value="">Off</option></select></label><label>Heading size<input type="number" name="hs" value="40" min="20" max="90"></label><label>Header color<input type="color" name="hc" value="#0277a8"></label><label>Heading color<input type="color" name="tc" value="#000000"></label><label>Major color<input type="color" name="ac" value="#c00000"></label><label>Minor color<input type="color" name="bc" value="#e26b0a"></label><label>Number color<input type="color" name="nc" value="#ff0000"></label><label>Report logo<input type="file" name="logo" accept="image/*"></label></div></section>
+<div class="bar"><button type="button" class="ghost" onclick="go('preview')">Preview</button>
+<button type="button" onclick="go('pptx')">Download PPT</button><button type="button" class="gold" onclick="go('pdf')">Download PDF</button></div>
+</form><p id="st" role="status"></p><div id="pv"></div></main>
+<script>
+async function go(kind){const d=new FormData(f);for(const x of dir.files)d.append('dir',x,x.webkitRelativePath);
+st.textContent='Ban raha hai...';try{const r=await fetch('/make/'+kind,{method:'POST',body:d});
+if(!r.ok){st.textContent=await r.text();return}
+if(kind=='preview'){const j=await r.json();pv.innerHTML=j.pages.map(s=>'<img src="data:image/jpeg;base64,'+s+'">').join('');st.textContent=j.note;return}
+const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());
+a.download=decodeURIComponent(r.headers.get('X-Name'));a.click();st.textContent=decodeURIComponent(r.headers.get('X-Note'))}
+catch(e){st.textContent='Error: '+e}}
+</script>
+</body></html>
